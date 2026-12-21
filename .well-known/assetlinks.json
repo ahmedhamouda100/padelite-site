@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.padelite.app",
+      "sha256_cert_fingerprints": [
+        "B5:1C:F9:B1:FF:73:76:46:A9:2E:06:A1:13:3A:97:8C:22:C9:3F:0C:AB:0E:E3:89:54:94:3D:E1:46:41:B1:9E"
+      ]
+    }
+  }
+]

@@ -33,3 +33,14 @@
   Cache-Control: public, max-age=3600
 /script.js
   Cache-Control: public, max-age=3600
+
+# Phase 4.11b — Universal Links + App Links. Apple requires the
+# apple-app-site-association file to be served as JSON with no
+# extension; without this header Cloudflare auto-detects as
+# text/plain and iOS refuses to validate the association.
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600

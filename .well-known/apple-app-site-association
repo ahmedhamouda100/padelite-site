@@ -1,0 +1,23 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["V6Q42PQQC3.com.padelite.appi"],
+        "components": [
+          {
+            "/": "/t",
+            "comment": "Tournament share (query: ?id=<uuid>)"
+          },
+          {
+            "/": "/t.html",
+            "comment": "Legacy tournament share page"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["V6Q42PQQC3.com.padelite.appi"]
+  }
+}
