@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padelite — Live TV Court Board</title>
+  <link rel="icon" href="assets/favicon.png" />
+  <style>
+    :root {
+      --bg: #070d1a;
+      --bg-2: #0f1a30;
+      --surface: rgba(17, 29, 53, 0.88);
+      --surface-2: rgba(24, 39, 69, 0.92);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #ff6b00;
+      --accent-soft: rgba(255, 107, 0, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #f97316;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 107, 0, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 88% 88%, rgba(37, 99, 235, 0.16) 0%, transparent 42%),
+        linear-gradient(155deg, var(--bg) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 13, 26, 0.82);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: #0d1721;
+      flex-shrink: 0;
+    }
+    .title-wrap { min-width: 0; }
+    .t-title {
+      font-size: clamp(20px, 2.2vw, 32px);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .t-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: clamp(12px, 1.05vw, 15px);
+      font-weight: 600;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+    .status-badge.live {
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .status-badge.live .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 1.5s infinite;
+    }
+    .status-badge.done {
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 107, 0, 0.45);
+      color: #fdba74;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    /* ── Controls ── */
+    .tv-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn.on {
+      border-color: rgba(255, 107, 0, 0.65);
+      color: #fdba74;
+      background: var(--accent-soft);
+    }
+    .clock-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Main Stage ── */
+    .tv-main {
+      padding: 22px 28px 115px;
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-heading h2 {
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-heading .count-chip {
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: #fdba74;
+      border: 1px solid rgba(255, 107, 0, 0.35);
+    }
+
+    /* ── Player Avatar Stack (Photos + Style 1 Vector Padel Characters) ── */
+    .av-stack {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .av-circle {
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2.5px solid #0b1326;
+      background: #1e293b;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .av-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .av-circle svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .av-lg .av-circle { width: 54px; height: 54px; }
+    .av-lg .av-circle + .av-circle { margin-left: -16px; }
+    .av-md .av-circle { width: 42px; height: 42px; }
+    .av-md .av-circle + .av-circle { margin-left: -13px; }
+    .av-sm .av-circle { width: 34px; height: 34px; border-width: 2px; }
+    .av-sm .av-circle + .av-circle { margin-left: -10px; }
+    .av-xl .av-circle { width: 72px; height: 72px; border: 3px solid rgba(251, 191, 36, 0.85); }
+    .av-xl .av-circle + .av-circle { margin-left: -20px; }
+    .match-team-row.winner .av-circle { border-color: rgba(74, 222, 128, 0.85); }
+
+    /* ── Court / Match Cards Grid ── */
+    .courts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(410px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .court-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+    }
+    .court-card.on-court {
+      border-color: rgba(255, 107, 0, 0.62);
+      box-shadow: 0 0 0 1px rgba(255, 107, 0, 0.28), 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+    .court-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .court-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(14px, 1.2vw, 17px);
+      font-weight: 900;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .court-name .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .stage-pill {
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .match-team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(7, 13, 26, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .match-team-row.winner {
+      background: rgba(255, 107, 0, 0.14);
+      border-color: rgba(255, 107, 0, 0.48);
+    }
+    .team-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+    .team-name {
+      font-size: clamp(16px, 1.4vw, 22px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.22;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .team-score {
+      font-size: clamp(24px, 2vw, 34px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      min-width: 44px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .match-team-row.winner .team-score { color: #4ade80; }
+
+    /* ── Up Next Strip ── */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .queue-card {
+      background: rgba(15, 26, 48, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .queue-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .queue-matchup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .queue-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .queue-vs-pill {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* ── Podium Row (Live Ranking Top 3 — Corporate Showcase!) ── */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .podium-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .podium-card.p1 {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(17, 29, 53, 0.92));
+    }
+    .podium-card.p2 {
+      border-color: rgba(203, 213, 225, 0.42);
+      background: linear-gradient(135deg, rgba(203, 213, 225, 0.10), rgba(17, 29, 53, 0.92));
+    }
+    .podium-card.p3 {
+      border-color: rgba(249, 115, 22, 0.45);
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(17, 29, 53, 0.92));
+    }
+    .podium-rank {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .podium-card.p1 .podium-rank { color: var(--gold); }
+    .podium-card.p2 .podium-rank { color: var(--silver); }
+    .podium-card.p3 .podium-rank { color: #fdba74; }
+    .podium-name {
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.22;
+    }
+    .podium-stat {
+      margin-top: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* ── Standings & Live Ranking Tables ── */
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .table-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .table-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(255, 107, 0, 0.11);
+      border-bottom: 1px solid var(--border);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .table-card-hdr span.court {
+      font-size: 12px;
+      color: #fdba74;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    th.num, td.num { text-align: center; font-variant-numeric: tabular-nums; }
+    td {
+      padding: 11px 14px;
+      font-size: clamp(14px, 1.2vw, 18px);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr.top-qual td:first-child { border-left: 4px solid var(--green); }
+    tr.bl-qual td:first-child { border-left: 4px solid var(--amber); }
+    .cell-team {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
+    .rank-1 { background: rgba(251, 191, 36, 0.22); color: var(--gold); }
+    .rank-2 { background: rgba(203, 213, 225, 0.20); color: var(--silver); }
+    .rank-3 { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+    .q-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .q-pill.q { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .q-pill.bl { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .grp-pill {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pos-diff { color: #4ade80; font-weight: 900; }
+    .neg-diff { color: #f87171; font-weight: 800; }
+
+    /* ── Champion Hero Banner ── */
+    .champ-banner {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.22), rgba(251, 191, 36, 0.12));
+      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      border-radius: 22px;
+      padding: 18px 26px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .champ-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .champ-eyebrow {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .champ-name {
+      font-size: clamp(22px, 2.3vw, 34px);
+      font-weight: 900;
+      color: #fff;
+    }
+
+    /* ── Stage Pills ── */
+    .stage-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .stage-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+    }
+    .stage-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* ── Footer + Corner QR ── */
+    .tv-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 28px;
+      background: rgba(7, 13, 26, 0.92);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 25;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .qr-dock {
+      position: fixed;
+      right: 24px;
+      bottom: 62px;
+      z-index: 28;
+      background: rgba(15, 26, 48, 0.95);
+      border: 1.5px solid rgba(255, 107, 0, 0.45);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .qr-dock img {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 4px;
+    }
+    .qr-dock .qr-text {
+      font-size: 12px;
+      line-height: 1.35;
+      color: #e2e8f0;
+      font-weight: 700;
+      max-width: 125px;
+    }
+    .qr-dock .qr-text b { color: var(--accent); display: block; font-size: 13px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 72px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .empty-state h3 {
+      color: #fff;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .podium-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .tv-header { padding: 14px 16px; }
+      .tv-main { padding: 16px 16px 120px; }
+      .courts-grid, .groups-grid { grid-template-columns: 1fr; }
+      .qr-dock { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="tv-header">
+    <div class="brand-block">
+      <img id="t-logo" class="brand-logo" src="assets/logo.png" alt="Padelite" />
+      <div class="title-wrap">
+        <div id="t-name" class="t-title">Loading Live Board…</div>
+        <div id="t-meta" class="t-meta">
+          <span id="t-status" class="status-badge live"><span class="dot"></span> LIVE</span>
+          <span id="t-sub">Padelite Club Display</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tv-controls">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-view="courts">Courts &amp; Queue</button>
+        <button class="tab-btn" data-view="ranking">Live Ranking</button>
+        <button class="tab-btn" data-view="standings">Standings</button>
+        <button class="tab-btn" data-view="results">Results</button>
+      </div>
+      <button id="btn-cycle" class="ctrl-btn on" title="Auto-rotate views every 15s">⟳ Auto-Cycle</button>
+      <button id="btn-fs" class="ctrl-btn" title="Toggle Fullscreen">⛶ Fullscreen</button>
+      <div id="clock" class="clock-pill">--:--</div>
+    </div>
+  </header>
+
+  <main id="tv-main" class="tv-main">
+    <div class="empty-state">
+      <h3>Connecting to Padelite Live…</h3>
+      <p>Fetching active courts, player photos, scores, and live rankings.</p>
+    </div>
+  </main>
+
+  <div id="qr-dock" class="qr-dock" style="display:none;">
+    <img id="qr-img" alt="Scan to open tournament" />
+    <div class="qr-text">
+      <b>Follow Live</b>
+      Scan to open this tournament on Padelite
+    </div>
+  </div>
+
+  <footer class="tv-footer">
+    <span>Powered by <strong style="color:#fff;">PADELITE</strong> · padeliteapp.com</span>
+    <span id="sync-status">Auto-refreshing every 10s</span>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://xpmywslmsaowiggwxxvn.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_HHzRELKS71MwGhDS920Zfw_0ICxuEBa';
+
+    const params = new URLSearchParams(window.location.search);
+    const tournamentId = (params.get('id') || '').trim();
+
+    let boardData = null;
+    let currentView = params.get('view') || 'courts';
+    let autoCycle = params.get('cycle') !== '0';
+    let selectedAmericanoStage = null;
+    let lastUpdatedAt = null;
+
+    const mainEl = document.getElementById('tv-main');
+    const cycleBtn = document.getElementById('btn-cycle');
+    const fsBtn = document.getElementById('btn-fs');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ── Style 1 Vector Padel Character SVG fallbacks (matches Padelite App!) ──
+    function padelCharacterSvg(gender, name) {
+      const g = (gender || '').toLowerCase();
+      if (g === 'female') {
+        return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#BE185D"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="50" fill="url(#gF)"/>
+          <path d="M64 36 Q84 36 81 58 Q73 56 68 46 Z" fill="#271C19"/>
+          <path d="M18 96 Q24 68 50 68 Q76 68 82 96 Z" fill="#FFFFFF" opacity="0.95"/>
+          <path d="M40 68 L50 78 L60 68" fill="none" stroke="#FF6B00" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="44" r="18.5" fill="#FDE2CC"/>
+          <path d="M31 40 Q33 20 50 20 Q67 20 69 40 Q60 32 50 32 Q40 32 31 40 Z" fill="#271C19"/>
+          <path d="M30 33 Q50 27 70 33 L73 37 Q50 33 27 37 Z" fill="#FF6B00"/>
+          <circle cx="43.5" cy="45" r="2.2" fill="#1E293B"/><circle cx="56.5" cy="45" r="2.2" fill="#1E293B"/>
+          <path d="M44.5 52 Q50 56.5 55.5 52" fill="none" stroke="#BE185D" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (g === 'male') {
+        return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gM" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="50" fill="url(#gM)"/>
+          <path d="M18 96 Q24 68 50 68 Q76 68 82 96 Z" fill="#FFFFFF" opacity="0.95"/>
+          <path d="M40 68 L50 78 L60 68" fill="none" stroke="#FF6B00" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="43" r="19" fill="#FCD5B5"/>
+          <path d="M31 39 Q34 20 50 20 Q66 20 69 39 Q62 32 50 32 Q38 32 31 39 Z" fill="#1E293B"/>
+          <rect x="31" y="31" width="38" height="6.5" rx="3.2" fill="#FF6B00"/>
+          <circle cx="43" cy="44" r="2.2" fill="#1E293B"/><circle cx="57" cy="44" r="2.2" fill="#1E293B"/>
+          <path d="M44 51 Q50 56 56 51" fill="none" stroke="#9A3412" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      const initials = (name || 'P')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => (w[0] || '').toUpperCase())
+        .join('') || 'P';
+      return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF8533"/><stop offset="100%" stop-color="#E05500"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="50" fill="url(#gN)"/>
+        <text x="50" y="59" text-anchor="middle" fill="#FFFFFF" font-size="36" font-weight="900" font-family="-apple-system,sans-serif">${esc(initials)}</text>
+      </svg>`;
+    }
+
+    function encodeSvgDataUri(svg) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function renderSingleAvatar(player) {
+      const p = player || {};
+      const fallbackUri = encodeSvgDataUri(padelCharacterSvg(p.gender, p.name));
+      if (p.avatar_url) {
+        return `<div class="av-circle" title="${esc(p.name || '')}">
+          <img src="${esc(p.avatar_url)}" alt="${esc(p.name || '')}" onerror="this.onerror=null;this.src='${fallbackUri}'" />
+        </div>`;
+      }
+      return `<div class="av-circle" title="${esc(p.name || '')}">${padelCharacterSvg(p.gender, p.name)}</div>`;
+    }
+
+    function renderAvatarStack(players, sizeClass = 'av-lg') {
+      const list = Array.isArray(players) && players.length ? players.slice(0, 2) : [{ name: '?', gender: null }];
+      return `<div class="av-stack ${sizeClass}">${list.map(renderSingleAvatar).join('')}</div>`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      if (lastUpdatedAt) {
+        const secs = Math.max(0, Math.round((Date.now() - lastUpdatedAt) / 1000));
+        document.getElementById('sync-status').textContent =
+          `Updated ${secs}s ago · Auto-refresh every 10s`;
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setView(v) {
+      currentView = v;
+      tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+      render();
+    }
+
+    tabBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+
+    cycleBtn.classList.toggle('on', autoCycle);
+    cycleBtn.addEventListener('click', () => {
+      autoCycle = !autoCycle;
+      cycleBtn.classList.toggle('on', autoCycle);
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    setInterval(() => {
+      if (!autoCycle || !boardData) return;
+      const order = ['courts', 'ranking', 'standings', 'results'];
+      const next = order[(order.indexOf(currentView) + 1) % order.length];
+      setView(next);
+    }, 15000);
+
+    async function fetchBoard() {
+      if (!tournamentId) {
+        document.getElementById('t-name').textContent = 'Padelite Live TV Board';
+        mainEl.innerHTML = `
+          <div class="empty-state">
+            <h3>Missing Tournament ID</h3>
+            <p>Open this page from the Padelite Organizer app using <code>?id=&lt;tournament-uuid&gt;</code>.</p>
+          </div>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_live_tv_board`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ p_tournament_id: tournamentId }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.tournament) {
+          document.getElementById('t-name').textContent = 'Tournament Not Available';
+          mainEl.innerHTML = `
+            <div class="empty-state">
+              <h3>Tournament not found or still in Draft</h3>
+              <p>Once the organizer publishes this tournament, the live board will appear here automatically.</p>
+            </div>`;
+          return;
+        }
+        boardData = data;
+        lastUpdatedAt = Date.now();
+        updateHeader();
+        setupQr();
+        if (!window.__initialViewSet) {
+          window.__initialViewSet = true;
+          const requestedView = params.get('view');
+          const hasScheduled = (data.matches || []).some((m) => m.status === 'scheduled');
+          if (requestedView && ['courts', 'ranking', 'standings', 'results'].includes(requestedView)) {
+            setView(requestedView);
+          } else if (!hasScheduled && data.tournament.status === 'completed') {
+            setView('ranking');
+          } else {
+            setView(currentView);
+          }
+        } else {
+          render();
+        }
+      } catch (err) {
+        console.error('TV board refresh failed:', err);
+        document.getElementById('sync-status').textContent =
+          'Connection hiccup — retrying automatically…';
+      }
+    }
+
+    function setupQr() {
+      if (window.__qrReady) return;
+      window.__qrReady = true;
+      const shareUrl = `https://padeliteapp.com/t.html?id=${encodeURIComponent(tournamentId)}`;
+      const qrImg = document.getElementById('qr-img');
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(shareUrl)}`;
+      qrImg.onload = () => {
+        document.getElementById('qr-dock').style.display = 'flex';
+      };
+    }
+
+    function formatLabel(fmt) {
+      const map = {
+        groups: 'Groups + Knockout',
+        league: 'League',
+        hexa_playoff: 'Hexa Play-Off',
+        americano: 'Americano',
+        americano_grouped: 'Grouped Americano',
+        americano_multistage: 'Multi-Stage Americano',
+      };
+      return map[fmt] || fmt || '';
+    }
+
+    function updateHeader() {
+      const t = boardData.tournament;
+      document.title = `${t.name} — Padelite Live TV`;
+      document.getElementById('t-name').textContent = t.name;
+
+      const logo = document.getElementById('t-logo');
+      if (t.logo_url) logo.src = t.logo_url;
+
+      const statusEl = document.getElementById('t-status');
+      if (t.status === 'live') {
+        statusEl.className = 'status-badge live';
+        statusEl.innerHTML = '<span class="dot"></span> LIVE';
+      } else if (t.status === 'completed') {
+        statusEl.className = 'status-badge done';
+        statusEl.textContent = 'FINAL RESULTS';
+      } else {
+        statusEl.className = 'status-badge done';
+        statusEl.textContent = (t.status || '').replace(/_/g, ' ');
+      }
+
+      const parts = [
+        t.venue,
+        formatLabel(t.format),
+        t.category ? t.category.toUpperCase() : null,
+        (t.level_min != null && t.level_max != null)
+          ? `Level ${Number(t.level_min).toFixed(1)}–${Number(t.level_max).toFixed(1)}`
+          : null,
+      ].filter(Boolean);
+      document.getElementById('t-sub').textContent = parts.join(' · ');
+    }
+
+    function humanRound(raw, side) {
+      const code = (raw || '').trim().toUpperCase();
+      const map = {
+        F: 'Final',
+        FINAL: 'Final',
+        SF: 'Semifinal',
+        QF: 'Quarterfinal',
+        R16: 'Round of 16',
+        R12: 'Round of 12',
+        R6: 'Round of 6',
+        '3P': '3rd Place',
+        PO: 'Play-Off',
+      };
+      const label = map[code] || raw || '';
+      if (side && (side === 'upper' || side === 'lower')) {
+        return `${side === 'upper' ? 'Upper' : 'Lower'} ${label}`.trim();
+      }
+      return label;
+    }
+
+    function matchStageTag(m) {
+      const bits = [];
+      if (m.group_label) bits.push(`Group ${m.group_label}`);
+      if (m.round_label) bits.push(humanRound(m.round_label, m.bracket_side));
+      else if (m.stage && m.stage !== 'group') bits.push(m.stage);
+      else if (m.round_number) bits.push(`Round ${m.round_number}`);
+      return bits.join(' · ') || 'Match';
+    }
+
+    function renderMatchCard(m, isOnCourt) {
+      const scoreA = m.team_a_games != null ? m.team_a_games : (isOnCourt ? '–' : '');
+      const scoreB = m.team_b_games != null ? m.team_b_games : (isOnCourt ? '–' : '');
+      const stageTag = matchStageTag(m);
+      const courtLabel = m.court_name || (m.court_slot ? `Court ${m.court_slot}` : stageTag);
+      const rightTag = (m.court_name || m.court_slot) ? stageTag : (m.status === 'completed' ? 'FINAL' : 'LIVE');
+      return `
+        <div class="court-card ${isOnCourt ? 'on-court' : ''}">
+          <div class="court-top">
+            <div class="court-name">
+              ${isOnCourt ? '<span class="dot"></span>' : ''}
+              ${esc(courtLabel)}
+            </div>
+            <span class="stage-pill">${esc(rightTag)}</span>
+          </div>
+          <div class="match-team-row ${m.winner === 'a' ? 'winner' : ''}">
+            <div class="team-left">
+              ${renderAvatarStack(m.team_a_players, 'av-lg')}
+              <div class="team-name">${esc(m.team_a_name)}</div>
+            </div>
+            <div class="team-score">${esc(scoreA)}</div>
+          </div>
+          <div class="match-team-row ${m.winner === 'b' ? 'winner' : ''}">
+            <div class="team-left">
+              ${renderAvatarStack(m.team_b_players, 'av-lg')}
+              <div class="team-name">${esc(m.team_b_name)}</div>
+            </div>
+            <div class="team-score">${esc(scoreB)}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderChampionBanner() {
+      const matches = boardData.matches || [];
+      const finalMatch = matches.find(
+        (m) =>
+          m.status === 'completed' &&
+          m.bracket_side !== 'lower' &&
+          /^(f|final|grand final|upper final)$/i.test((m.round_label || '').trim()),
+      );
+      if (finalMatch && finalMatch.winner) {
+        const champ = finalMatch.winner === 'a' ? finalMatch.team_a_name : finalMatch.team_b_name;
+        const champPlayers = finalMatch.winner === 'a' ? finalMatch.team_a_players : finalMatch.team_b_players;
+        const score = `${finalMatch.team_a_games ?? 0} – ${finalMatch.team_b_games ?? 0}`;
+        return `
+          <div class="champ-banner">
+            <div class="champ-left">
+              ${renderAvatarStack(champPlayers, 'av-xl')}
+              <div>
+                <div class="champ-eyebrow">🏆 Tournament Champions</div>
+                <div class="champ-name">${esc(champ)}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="champ-eyebrow">${esc(humanRound(finalMatch.round_label, finalMatch.bracket_side) || 'Final')}</div>
+              <div style="font-size:32px;font-weight:900;color:#fff;">${esc(score)}</div>
+            </div>
+          </div>`;
+      }
+      return '';
+    }
+
+    // ── View 1: Courts & Queue ──
+    function renderCourtsView() {
+      const matches = boardData.matches || [];
+      const inProgress = matches.filter((m) => m.status === 'in_progress');
+      const active = inProgress.length
+        ? inProgress
+        : matches.filter((m) => m.status === 'scheduled' && (m.activated_at || m.court_name));
+      const scheduled = matches.filter((m) => m.status === 'scheduled' && !active.includes(m));
+      const recent = matches.filter((m) => m.status === 'completed' || m.status === 'walkover').slice(0, 6);
+
+      let html = renderChampionBanner();
+
+      if (active.length) {
+        html += `
+          <div class="section-heading">
+            <h2>On Court Now <span class="count-chip">${active.length} active</span></h2>
+          </div>
+          <div class="courts-grid">
+            ${active.slice(0, 8).map((m) => renderMatchCard(m, true)).join('')}
+          </div>`;
+      } else if (recent.length) {
+        html += `
+          <div class="section-heading">
+            <h2>Latest Court Results <span class="count-chip">${recent.length}</span></h2>
+          </div>
+          <div class="courts-grid">
+            ${recent.map((m) => renderMatchCard(m, false)).join('')}
+          </div>`;
+      } else {
+        html += `
+          <div class="empty-state">
+            <h3>Courts Standing By</h3>
+            <p>Matches will appear live on this board the moment the organizer starts the draw.</p>
+          </div>`;
+      }
+
+      if (scheduled.length) {
+        html += `
+          <div class="section-heading" style="margin-top:12px;">
+            <h2>Up Next <span class="count-chip">${scheduled.length} queued</span></h2>
+          </div>
+          <div class="queue-grid">
+            ${scheduled.slice(0, 6).map((m) => `
+              <div class="queue-card">
+                <div class="queue-meta">
+                  <span>${esc(matchStageTag(m))}</span>
+                  <span>${esc(m.court_name || 'Next Free Court')}</span>
+                </div>
+                <div class="queue-matchup">
+                  <div class="queue-side">
+                    ${renderAvatarStack(m.team_a_players, 'av-sm')}
+                    <span>${esc(m.team_a_name)}</span>
+                  </div>
+                  <span class="queue-vs-pill">VS</span>
+                  <div class="queue-side">
+                    ${renderAvatarStack(m.team_b_players, 'av-sm')}
+                    <span>${esc(m.team_b_name)}</span>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      mainEl.innerHTML = html;
+    }
+
+    // ── View 2: Live Ranking (Cross-group Leaderboard OR Americano Podium + Ranking) ──
+    function computeCrossGroupRanking() {
+      const t = boardData.tournament;
+      const groups = boardData.groups || [];
+      const adv = Number(t.advance_per_group || 2);
+      const blCount = Number(t.best_loser_count || 0);
+
+      const directs = [];
+      const blCandidates = [];
+      const others = [];
+
+      groups.forEach((g) => {
+        (g.rows || []).forEach((r, idx) => {
+          const item = { ...r, groupLabel: g.label, groupPos: idx + 1, badge: null };
+          if (idx < adv) {
+            item.badge = 'Q';
+            directs.push(item);
+          } else if (idx === adv && blCount > 0) {
+            blCandidates.push(item);
+          } else {
+            others.push(item);
+          }
+        });
+      });
+
+      const cmp = (a, b) =>
+        (b.won - a.won) ||
+        (b.diff - a.diff) ||
+        (b.games_for - a.games_for) ||
+        String(a.team_name).localeCompare(String(b.team_name));
+
+      directs.sort((a, b) => (a.groupPos - b.groupPos) || cmp(a, b));
+      blCandidates.sort(cmp);
+      blCandidates.forEach((c, i) => {
+        if (i < blCount) c.badge = 'BL';
+      });
+      const rest = [...blCandidates.filter((c) => !c.badge), ...others].sort(cmp);
+      const blQualified = blCandidates.filter((c) => c.badge === 'BL');
+
+      return [...directs, ...blQualified, ...rest];
+    }
+
+    function renderLiveRankingView() {
+      const t = boardData.tournament;
+      const groups = boardData.groups || [];
+      const amer = boardData.americano_standings || [];
+
+      let html = renderChampionBanner();
+
+      if (amer.length) {
+        const stages = [...new Set(amer.map((r) => r.stage || 'main'))];
+        if (!selectedAmericanoStage || !stages.includes(selectedAmericanoStage)) {
+          selectedAmericanoStage = stages[0];
+        }
+        const rows = amer.filter((r) => (r.stage || 'main') === selectedAmericanoStage);
+
+        if (stages.length > 1) {
+          html += `
+            <div class="stage-pills">
+              ${stages.map((st) => `
+                <button class="stage-tab ${st === selectedAmericanoStage ? 'active' : ''}" data-stage="${esc(st)}">
+                  ${esc(st)} stage
+                </button>`).join('')}
+            </div>`;
+        }
+
+        if (rows.length >= 3) {
+          const medals = ['🥇 #1 Leader', '🥈 #2 Second', '🥉 #3 Third'];
+          html += `
+            <div class="podium-grid">
+              ${rows.slice(0, 3).map((r, i) => {
+                const diff = Number(r.point_diff || 0);
+                return `
+                  <div class="podium-card p${i + 1}">
+                    ${renderAvatarStack([{ name: r.name, avatar_url: r.avatar_url, gender: r.gender }], 'av-lg')}
+                    <div>
+                      <div class="podium-rank">${medals[i]}</div>
+                      <div class="podium-name">${esc(r.name)}</div>
+                      <div class="podium-stat">
+                        <strong style="color:#ff9447;">${r.total_points ?? 0} pts</strong> · ${r.rounds_won ?? 0} wins · ${diff >= 0 ? '+' : ''}${diff}
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>`;
+        }
+
+        html += `
+          <div class="section-heading">
+            <h2>Live Ranking <span class="count-chip">${rows.length} players</span></h2>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:74px;">Rank</th>
+                  <th>Player</th>
+                  <th class="num">Points</th>
+                  <th class="num">Wins</th>
+                  <th class="num">Diff</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.slice(0, 20).map((r, i) => {
+                  const rank = r.rank || i + 1;
+                  const diff = Number(r.point_diff || 0);
+                  const cls = rank <= 3 ? `rank-${rank}` : '';
+                  return `
+                    <tr class="${rank <= 4 ? 'top-qual' : ''}">
+                      <td><span class="rank-badge ${cls}">${rank}</span></td>
+                      <td>
+                        <div class="cell-team">
+                          ${renderAvatarStack([{ name: r.name, avatar_url: r.avatar_url, gender: r.gender }], 'av-md')}
+                          <span>${esc(r.name)}</span>
+                        </div>
+                      </td>
+                      <td class="num" style="color:#ff9447;font-weight:900;">${r.total_points ?? 0}</td>
+                      <td class="num">${r.rounds_won ?? 0}</td>
+                      <td class="num ${diff >= 0 ? 'pos-diff' : 'neg-diff'}">${diff > 0 ? '+' : ''}${diff}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (groups.length) {
+        const ranked = computeCrossGroupRanking();
+        if (ranked.length >= 3) {
+          const medals = ['🥇 Seed #1', '🥈 Seed #2', '🥉 Seed #3'];
+          html += `
+            <div class="podium-grid">
+              ${ranked.slice(0, 3).map((r, i) => {
+                const diff = Number(r.diff || 0);
+                return `
+                  <div class="podium-card p${i + 1}">
+                    ${renderAvatarStack(r.players, 'av-lg')}
+                    <div>
+                      <div class="podium-rank">${medals[i]} · Group ${esc(r.groupLabel)}</div>
+                      <div class="podium-name">${esc(r.team_name)}</div>
+                      <div class="podium-stat">
+                        <strong style="color:#ff9447;">${r.won}W – ${r.lost}L</strong> · Diff ${diff >= 0 ? '+' : ''}${diff}
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>`;
+        }
+
+        html += `
+          <div class="section-heading">
+            <h2>Live Cross-Group Ranking <span class="count-chip">${ranked.length} teams</span></h2>
+            <div class="legend-row">
+              <span><span class="q-pill q">Q</span> Direct Qualifier</span>
+              ${Number(t.best_loser_count || 0) > 0 ? '<span><span class="q-pill bl">BL</span> Best Loser</span>' : ''}
+            </div>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:72px;">Rank</th>
+                  <th>Team</th>
+                  <th class="num">Group</th>
+                  <th class="num">Status</th>
+                  <th class="num">P</th>
+                  <th class="num">W</th>
+                  <th class="num">L</th>
+                  <th class="num">+/-</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ranked.map((r, idx) => {
+                  const diff = Number(r.diff || 0);
+                  const cls = idx < 3 ? `rank-${idx + 1}` : '';
+                  const rowCls = r.badge === 'Q' ? 'top-qual' : (r.badge === 'BL' ? 'bl-qual' : '');
+                  const statusHtml = r.badge === 'Q'
+                    ? '<span class="q-pill q">Q</span>'
+                    : (r.badge === 'BL' ? '<span class="q-pill bl">BL</span>' : '<span style="color:var(--muted);">–</span>');
+                  return `
+                    <tr class="${rowCls}">
+                      <td><span class="rank-badge ${cls}">${idx + 1}</span></td>
+                      <td>
+                        <div class="cell-team">
+                          ${renderAvatarStack(r.players, 'av-md')}
+                          <span>${esc(r.team_name)}</span>
+                        </div>
+                      </td>
+                      <td class="num"><span class="grp-pill">${esc(r.groupLabel)}</span></td>
+                      <td class="num">${statusHtml}</td>
+                      <td class="num">${r.played}</td>
+                      <td class="num" style="color:#ff9447;font-weight:900;">${r.won}</td>
+                      <td class="num">${r.lost}</td>
+                      <td class="num ${diff >= 0 ? 'pos-diff' : 'neg-diff'}">${diff > 0 ? '+' : ''}${diff}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        html += `
+          <div class="empty-state">
+            <h3>Live Ranking Updating Soon</h3>
+            <p>Rankings calculate automatically as soon as group or Americano matches start.</p>
+          </div>`;
+      }
+
+      mainEl.innerHTML = html;
+      mainEl.querySelectorAll('.stage-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedAmericanoStage = btn.dataset.stage;
+          renderLiveRankingView();
+        });
+      });
+    }
+
+    // ── View 3: Standings & Bracket ──
+    function renderStandingsView() {
+      const groups = boardData.groups || [];
+      const amer = boardData.americano_standings || [];
+      const koMatches = (boardData.matches || []).filter(
+        (m) => !m.group_id && m.round_label && !/^round\s+\d+$/i.test(m.round_label),
+      );
+
+      let html = renderChampionBanner();
+
+      if (amer.length) {
+        const stages = [...new Set(amer.map((r) => r.stage || 'main'))];
+        if (!selectedAmericanoStage || !stages.includes(selectedAmericanoStage)) {
+          selectedAmericanoStage = stages[0];
+        }
+        const rows = amer.filter((r) => (r.stage || 'main') === selectedAmericanoStage);
+
+        if (stages.length > 1) {
+          html += `
+            <div class="stage-pills">
+              ${stages.map((st) => `
+                <button class="stage-tab ${st === selectedAmericanoStage ? 'active' : ''}" data-stage="${esc(st)}">
+                  ${esc(st)} stage
+                </button>`).join('')}
+            </div>`;
+        }
+
+        html += `
+          <div class="section-heading">
+            <h2>Stage Standings <span class="count-chip">${rows.length} players</span></h2>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:70px;">#</th>
+                  <th>Player</th>
+                  <th class="num">Pts</th>
+                  <th class="num">Wins</th>
+                  <th class="num">Diff</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.slice(0, 24).map((r, i) => {
+                  const rank = r.rank || i + 1;
+                  const diff = Number(r.point_diff || 0);
+                  const cls = rank <= 3 ? `rank-${rank}` : '';
+                  return `
+                    <tr class="${rank <= 4 ? 'top-qual' : ''}">
+                      <td><span class="rank-badge ${cls}">${rank}</span></td>
+                      <td>
+                        <div class="cell-team">
+                          ${renderAvatarStack([{ name: r.name, avatar_url: r.avatar_url, gender: r.gender }], 'av-md')}
+                          <span>${esc(r.name)}</span>
+                        </div>
+                      </td>
+                      <td class="num" style="color:#ff9447;font-weight:900;">${r.total_points ?? 0}</td>
+                      <td class="num">${r.rounds_won ?? 0}</td>
+                      <td class="num ${diff >= 0 ? 'pos-diff' : 'neg-diff'}">${diff > 0 ? '+' : ''}${diff}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (groups.length) {
+        html += `
+          <div class="section-heading">
+            <h2>Group Standings <span class="count-chip">${groups.length} groups</span></h2>
+          </div>
+          <div class="groups-grid">
+            ${groups.map((g) => `
+              <div class="table-card">
+                <div class="table-card-hdr">
+                  <span>Group ${esc(g.label)}</span>
+                  <span class="court">${esc(g.court_name || '')}</span>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:48px;">#</th>
+                      <th>Team</th>
+                      <th class="num">P</th>
+                      <th class="num">W</th>
+                      <th class="num">L</th>
+                      <th class="num">+/-</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(g.rows || []).map((r, idx) => {
+                      const diff = Number(r.diff || 0);
+                      const cls = idx < 3 ? `rank-${idx + 1}` : '';
+                      return `
+                        <tr class="${idx < 2 ? 'top-qual' : ''}">
+                          <td><span class="rank-badge ${cls}">${idx + 1}</span></td>
+                          <td>
+                            <div class="cell-team">
+                              ${renderAvatarStack(r.players, 'av-sm')}
+                              <span>${esc(r.team_name)}</span>
+                            </div>
+                          </td>
+                          <td class="num">${r.played}</td>
+                          <td class="num" style="color:#ff9447;font-weight:900;">${r.won}</td>
+                          <td class="num">${r.lost}</td>
+                          <td class="num ${diff >= 0 ? 'pos-diff' : 'neg-diff'}">${diff > 0 ? '+' : ''}${diff}</td>
+                        </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (koMatches.length) {
+        html += `
+          <div class="section-heading">
+            <h2>Knockout Rounds <span class="count-chip">${koMatches.length} matches</span></h2>
+          </div>
+          <div class="courts-grid">
+            ${koMatches.slice(0, 8).map((m) => renderMatchCard(m, m.status === 'in_progress' || m.status === 'scheduled')).join('')}
+          </div>`;
+      }
+
+      if (!amer.length && !groups.length && !koMatches.length) {
+        html += `
+          <div class="empty-state">
+            <h3>No Standings Yet</h3>
+            <p>Standings update live as soon as the first match scores are entered.</p>
+          </div>`;
+      }
+
+      mainEl.innerHTML = html;
+      mainEl.querySelectorAll('.stage-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedAmericanoStage = btn.dataset.stage;
+          renderStandingsView();
+        });
+      });
+    }
+
+    // ── View 4: Results ──
+    function renderResultsView() {
+      const done = (boardData.matches || []).filter(
+        (m) => m.status === 'completed' || m.status === 'walkover',
+      );
+      if (!done.length) {
+        mainEl.innerHTML = `
+          <div class="empty-state">
+            <h3>No Completed Matches Yet</h3>
+            <p>Finished scores will appear here live as soon as matches conclude.</p>
+          </div>`;
+        return;
+      }
+      mainEl.innerHTML = `
+        ${renderChampionBanner()}
+        <div class="section-heading">
+          <h2>Completed Matches <span class="count-chip">${done.length}</span></h2>
+        </div>
+        <div class="courts-grid">
+          ${done.slice(0, 12).map((m) => renderMatchCard(m, false)).join('')}
+        </div>`;
+    }
+
+    function render() {
+      if (!boardData) return;
+      if (currentView === 'courts') renderCourtsView();
+      else if (currentView === 'ranking') renderLiveRankingView();
+      else if (currentView === 'standings') renderStandingsView();
+      else renderResultsView();
+    }
+
+    fetchBoard();
+    setInterval(fetchBoard, 10000);
+  </script>
+</body>
+</html>
