@@ -88,19 +88,16 @@
 </div>
 
 <script>
-  // Read ?id=... from the URL and build the app deep-link.
-  // The app is expected to intercept https://padeliteapp.com/t/<id>
-  // once App Links / Universal Links are configured.
+  // Static fallback when /t.html is opened without Pages Functions:
+  // use the custom `padelite://t/<id>` scheme so tapping "Open in Padelite"
+  // actually launches the installed app from Safari/Chrome/in-app browsers
+  // (same-domain https:// redirects never trigger iOS Universal Links).
   const params = new URLSearchParams(location.search);
   const id = params.get('id');
   if (id) {
-    const url = 'https://padeliteapp.com/t/' + encodeURIComponent(id);
+    const appUrl = 'padelite://t/' + encodeURIComponent(id);
     const link = document.getElementById('deeplink');
-    link.href = url;
-    // Try to open the app automatically on mobile.
-    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      setTimeout(() => { window.location.href = url; }, 400);
-    }
+    link.href = appUrl;
   }
 </script>
 </body>

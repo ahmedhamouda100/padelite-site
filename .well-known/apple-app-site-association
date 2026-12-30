@@ -6,12 +6,28 @@
         "appIDs": ["V6Q42PQQC3.com.padelite.appi"],
         "components": [
           {
+            "/": "/t/*",
+            "comment": "Canonical tournament share link: /t/<uuid>"
+          },
+          {
             "/": "/t",
-            "comment": "Tournament share (query: ?id=<uuid>)"
+            "comment": "Query tournament share link: /t?id=<uuid>"
           },
           {
             "/": "/t.html",
-            "comment": "Legacy tournament share page"
+            "comment": "Legacy tournament share page: /t.html?id=<uuid>"
+          },
+          {
+            "/": "/tournament/*",
+            "comment": "Alias tournament share link: /tournament/<uuid>"
+          },
+          {
+            "/": "/chat/*",
+            "comment": "Chat thread deep link: /chat/<uuid>"
+          },
+          {
+            "/": "/chat",
+            "comment": "Query chat thread deep link: /chat?id=<uuid>"
           }
         ]
       }
