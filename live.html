@@ -657,6 +657,119 @@
     }
     .qr-dock .qr-text b { color: var(--accent); display: block; font-size: 13px; }
 
+    /* ── Wave 3 #8: Manual Per-Tournament Sponsor Dock (Image / Video) ── */
+    .sponsor-dock {
+      position: fixed;
+      left: 24px;
+      bottom: 62px;
+      z-index: 28;
+      width: 340px;
+      background: rgba(15, 26, 48, 0.96);
+      border: 1.5px solid rgba(255, 107, 0, 0.45);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      display: none;
+      flex-direction: column;
+    }
+    html[dir="rtl"] .sponsor-dock { left: auto; right: 24px; }
+    html[dir="rtl"] .qr-dock { right: auto; left: 24px; }
+    .sponsor-media-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #060b16;
+      overflow: hidden;
+    }
+    .sponsor-media-wrap img,
+    .sponsor-media-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sponsor-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(7, 13, 26, 0.78);
+      border: 1px solid rgba(255, 107, 0, 0.5);
+      color: #fdba74;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .sponsor-bar {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .sponsor-dots {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .sponsor-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+    }
+    .sponsor-dot.active {
+      background: var(--accent);
+      width: 14px;
+      border-radius: 99px;
+    }
+
+    /* ── Wave 3 #8: Court-Call Live Toast Banner ── */
+    .tv-toast {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 45;
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.96), rgba(234, 88, 12, 0.96));
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 16px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      max-width: min(92vw, 760px);
+    }
+    .tv-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tv-toast .toast-sub {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+    .court-card.fresh-alert {
+      animation: freshGlow 1.6s ease-in-out 4;
+    }
+    @keyframes freshGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.65), 0 18px 42px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 107, 0, 0.95), 0 0 36px rgba(255, 107, 0, 0.55); }
+    }
+
     .empty-state {
       text-align: center;
       padding: 72px 24px;
@@ -680,7 +793,7 @@
       .tv-header { padding: 14px 16px; }
       .tv-main { padding: 16px 16px 120px; }
       .courts-grid, .groups-grid { grid-template-columns: 1fr; }
-      .qr-dock { display: none; }
+      .qr-dock, .sponsor-dock { display: none !important; }
     }
   </style>
 </head>
@@ -705,10 +818,20 @@
         <button class="tab-btn" data-view="results">Results</button>
       </div>
       <button id="btn-cycle" class="ctrl-btn on" title="Auto-rotate views every 15s">⟳ Auto-Cycle</button>
+      <button id="btn-sound" class="ctrl-btn" title="Court-call chime">🔇 Sound</button>
+      <button id="btn-lang" class="ctrl-btn" title="Switch language">عربي</button>
       <button id="btn-fs" class="ctrl-btn" title="Toggle Fullscreen">⛶ Fullscreen</button>
       <div id="clock" class="clock-pill">--:--</div>
     </div>
   </header>
+
+  <div id="tv-toast" class="tv-toast" role="status" aria-live="polite">
+    <span style="font-size:24px;">🎾</span>
+    <div>
+      <div id="tv-toast-title"></div>
+      <div id="tv-toast-sub" class="toast-sub"></div>
+    </div>
+  </div>
 
   <main id="tv-main" class="tv-main">
     <div class="empty-state">
@@ -717,11 +840,19 @@
     </div>
   </main>
 
+  <div id="sponsor-dock" class="sponsor-dock">
+    <div class="sponsor-media-wrap" id="sponsor-media-wrap"></div>
+    <div class="sponsor-bar">
+      <span id="sponsor-title">Official Partner</span>
+      <div id="sponsor-dots" class="sponsor-dots"></div>
+    </div>
+  </div>
+
   <div id="qr-dock" class="qr-dock" style="display:none;">
     <img id="qr-img" alt="Scan to open tournament" />
     <div class="qr-text">
-      <b>Follow Live</b>
-      Scan to open this tournament on Padelite
+      <b id="qr-title">Follow Live</b>
+      <span id="qr-sub">Scan to open this tournament on Padelite</span>
     </div>
   </div>
 
@@ -740,13 +871,169 @@
     let boardData = null;
     let currentView = params.get('view') || 'courts';
     let autoCycle = params.get('cycle') !== '0';
+    let lang = (params.get('lang') || '').toLowerCase() === 'ar' ? 'ar' : 'en';
+    let soundOn = false;
+    let audioCtx = null;
+    let knownMatchStates = new Map();
+    let freshMatchIds = new Set();
+    let toastTimer = null;
+    let tvSponsors = [];
+    let sponsorIdx = 0;
+    let sponsorTimer = null;
+    let sponsorSignature = '';
     let selectedAmericanoStage = null;
     let lastUpdatedAt = null;
 
     const mainEl = document.getElementById('tv-main');
     const cycleBtn = document.getElementById('btn-cycle');
+    const soundBtn = document.getElementById('btn-sound');
+    const langBtn = document.getElementById('btn-lang');
     const fsBtn = document.getElementById('btn-fs');
     const tabBtns = document.querySelectorAll('.tab-btn');
+
+    function tr(en, ar) { return lang === 'ar' ? ar : en; }
+
+    function applyLanguageUi() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      const tabLabels = {
+        courts: tr('Courts & Queue', 'الملاعب والانتظار'),
+        ranking: tr('Live Ranking', 'الترتيب المباشر'),
+        standings: tr('Standings', 'المجموعات'),
+        results: tr('Results', 'النتائج'),
+      };
+      tabBtns.forEach((b) => {
+        b.textContent = tabLabels[b.dataset.view] || b.textContent;
+      });
+      cycleBtn.textContent = tr('⟳ Auto-Cycle', '⟳ تنقّل تلقائي');
+      soundBtn.textContent = soundOn ? tr('🔊 Sound', '🔊 الصوت') : tr('🔇 Sound', '🔇 صامت');
+      langBtn.textContent = lang === 'ar' ? 'EN' : 'عربي';
+      fsBtn.textContent = tr('⛶ Fullscreen', '⛶ ملء الشاشة');
+      const qrTitle = document.getElementById('qr-title');
+      const qrSub = document.getElementById('qr-sub');
+      if (qrTitle) qrTitle.textContent = tr('Follow Live', 'تابع مباشرة');
+      if (qrSub) qrSub.textContent = tr('Scan to open this tournament on Padelite', 'امسح الكود لفتح البطولة في بادلايت');
+    }
+
+    function playChime(type = 'court') {
+      if (!soundOn) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'court' ? [523.25, 659.25, 783.99] : [587.33, 880.0];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.36);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.38);
+        });
+      } catch (e) {
+        console.warn('Chime skipped:', e);
+      }
+    }
+
+    function showToast(title, sub) {
+      const el = document.getElementById('tv-toast');
+      document.getElementById('tv-toast-title').textContent = title;
+      document.getElementById('tv-toast-sub').textContent = sub || '';
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 8000);
+    }
+
+    function detectMatchChanges(matches) {
+      if (knownMatchStates.size === 0) {
+        matches.forEach((m) => knownMatchStates.set(m.id, `${m.status}|${m.activated_at || ''}`));
+        return;
+      }
+      let newOnCourt = null;
+      let newFinal = null;
+      matches.forEach((m) => {
+        const sig = `${m.status}|${m.activated_at || ''}`;
+        const prev = knownMatchStates.get(m.id);
+        if (prev && prev !== sig) {
+          const isNowActive = m.status === 'in_progress' || (m.status === 'scheduled' && !!m.activated_at);
+          const wasActive = prev.startsWith('in_progress|') || (prev.startsWith('scheduled|') && prev.length > 'scheduled|'.length);
+          if (isNowActive && !wasActive) {
+            newOnCourt = m;
+            freshMatchIds.add(m.id);
+            setTimeout(() => freshMatchIds.delete(m.id), 10000);
+          } else if (m.status === 'completed' && !prev.startsWith('completed|')) {
+            newFinal = m;
+          }
+        }
+        knownMatchStates.set(m.id, sig);
+      });
+      if (newOnCourt) {
+        const court = newOnCourt.court_name || (newOnCourt.court_slot ? `Court ${newOnCourt.court_slot}` : tr('Court', 'الملعب'));
+        playChime('court');
+        showToast(
+          tr(`NOW ON ${court.toUpperCase()}`, `الآن على ${court}`),
+          `${newOnCourt.team_a_name}  vs  ${newOnCourt.team_b_name}`,
+        );
+      } else if (newFinal) {
+        playChime('score');
+        showToast(
+          tr('MATCH RESULT', 'نتيجة مباراة'),
+          `${newFinal.team_a_name} ${newFinal.team_a_games ?? 0}–${newFinal.team_b_games ?? 0} ${newFinal.team_b_name}`,
+        );
+      }
+    }
+
+    function syncSponsors(list) {
+      const clean = Array.isArray(list) ? list.filter((s) => s && s.media_url) : [];
+      const sig = JSON.stringify(clean.map((s) => `${s.id}:${s.media_url}:${s.duration_seconds}:${s.title || ''}`));
+      const dock = document.getElementById('sponsor-dock');
+      if (clean.length === 0) {
+        dock.style.display = 'none';
+        tvSponsors = [];
+        sponsorSignature = '';
+        clearTimeout(sponsorTimer);
+        return;
+      }
+      if (sig === sponsorSignature) return;
+      sponsorSignature = sig;
+      tvSponsors = clean;
+      sponsorIdx = 0;
+      dock.style.display = 'flex';
+      renderCurrentSponsor();
+    }
+
+    function renderCurrentSponsor() {
+      clearTimeout(sponsorTimer);
+      if (!tvSponsors.length) return;
+      const item = tvSponsors[sponsorIdx % tvSponsors.length];
+      const wrap = document.getElementById('sponsor-media-wrap');
+      const titleEl = document.getElementById('sponsor-title');
+      const dotsEl = document.getElementById('sponsor-dots');
+      const badge = `<span class="sponsor-badge">${esc(tr('Sponsor', 'الراعي'))}</span>`;
+      if (item.media_type === 'video') {
+        wrap.innerHTML = `<video src="${esc(item.media_url)}" autoplay muted loop playsinline></video>${badge}`;
+      } else {
+        wrap.innerHTML = `<img src="${esc(item.media_url)}" alt="${esc(item.title || 'Sponsor')}" />${badge}`;
+      }
+      titleEl.textContent = item.title || tr('Official Partner', 'شريك البطولة');
+      dotsEl.innerHTML = tvSponsors.length > 1
+        ? tvSponsors.map((_, i) => `<span class="sponsor-dot ${i === (sponsorIdx % tvSponsors.length) ? 'active' : ''}"></span>`).join('')
+        : '';
+      if (tvSponsors.length > 1) {
+        const ms = Math.max(3, Math.min(120, Number(item.duration_seconds || 10))) * 1000;
+        sponsorTimer = setTimeout(() => {
+          sponsorIdx = (sponsorIdx + 1) % tvSponsors.length;
+          renderCurrentSponsor();
+        }, ms);
+      }
+    }
 
     function esc(str) {
       return String(str ?? '')
@@ -848,6 +1135,25 @@
       cycleBtn.classList.toggle('on', autoCycle);
     });
 
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.classList.toggle('on', soundOn);
+      applyLanguageUi();
+      if (soundOn) playChime('court');
+    });
+
+    langBtn.addEventListener('click', () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      applyLanguageUi();
+      if (boardData) {
+        updateHeader();
+        render();
+        if (tvSponsors.length) renderCurrentSponsor();
+      }
+    });
+
+    applyLanguageUi();
+
     fsBtn.addEventListener('click', () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
@@ -894,6 +1200,8 @@
         }
         boardData = data;
         lastUpdatedAt = Date.now();
+        detectMatchChanges(data.matches || []);
+        syncSponsors(data.tv_sponsors || []);
         updateHeader();
         setupQr();
         if (!window.__initialViewSet) {
@@ -920,7 +1228,7 @@
     function setupQr() {
       if (window.__qrReady) return;
       window.__qrReady = true;
-      const shareUrl = `https://padeliteapp.com/t.html?id=${encodeURIComponent(tournamentId)}`;
+      const shareUrl = `https://padeliteapp.com/t/${encodeURIComponent(tournamentId)}`;
       const qrImg = document.getElementById('qr-img');
       qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&data=${encodeURIComponent(shareUrl)}`;
       qrImg.onload = () => {
@@ -1007,7 +1315,7 @@
       const courtLabel = m.court_name || (m.court_slot ? `Court ${m.court_slot}` : stageTag);
       const rightTag = (m.court_name || m.court_slot) ? stageTag : (m.status === 'completed' ? 'FINAL' : 'LIVE');
       return `
-        <div class="court-card ${isOnCourt ? 'on-court' : ''}">
+        <div class="court-card ${isOnCourt ? 'on-court' : ''} ${freshMatchIds.has(m.id) ? 'fresh-alert' : ''}">
           <div class="court-top">
             <div class="court-name">
               ${isOnCourt ? '<span class="dot"></span>' : ''}
